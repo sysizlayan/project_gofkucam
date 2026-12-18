@@ -142,12 +142,12 @@ public:
 //${Evts::CatFeedingDetermined} ..............................................
 class CatFeedingDetermined : public QP::QEvt {
 public:
-    std::shared_ptr<HakuStatus> m_haku_status;
+    std::shared_ptr<WantedState> m_is_it_wanted;
 
 public:
     CatFeedingDetermined()
     : QEvt(EvtSignals::CAT_FEEDING_DETERMINED_SIG)
-    , m_haku_status{nullptr}
+    , m_is_it_wanted{nullptr}
     {}
 }; // class CatFeedingDetermined
 

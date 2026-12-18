@@ -40,11 +40,11 @@ struct Detection
 };
 
 // Struct to represent a detection.
-struct HakuStatus
+struct WantedState
 {
-   bool m_is_haku_in_dangerous_zone;
-   double m_hakus_distance;
-   HakuStatus() : m_is_haku_in_dangerous_zone(false), m_hakus_distance(0.0)
+   bool m_is_it_wanted;
+   double m_cat_distance;
+   WantedState() : m_is_it_wanted(false), m_cat_distance(0.0)
    {
    }
 };

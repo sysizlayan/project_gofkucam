@@ -86,8 +86,10 @@ void CatDetectorImpl::determine_cat_feeding_entry(QP::QEvt const* const e)
 {
    // // Display the frame
    static Frame display_frame;
-   static int lower_threshold = Config::config().get<int>("haku_feeding_distance_lower_threshold");
-   static int upper_threshold = Config::config().get<int>("haku_feeding_distance_upper_threshold");
+   static int haku_lower_threshold = Config::config().get<int>("haku_feeding_distance_lower_threshold");
+   static int haku_upper_threshold = Config::config().get<int>("haku_feeding_distance_upper_threshold");
+   static int gofret_lower_threshold = Config::config().get<int>("gofret_feeding_distance_lower_threshold");
+   static int gofret_upper_threshold = Config::config().get<int>("gofret_feeding_distance_upper_threshold");
 
    (void)e;
    m_logger->trace("Entering DETERMINE_CAT_FEEDING state");
@@ -126,18 +128,16 @@ void CatDetectorImpl::determine_cat_feeding_entry(QP::QEvt const* const e)
       m_logger->info("Haku distance " + std::to_string(static_cast<int>(m_detected_haku_distance)) + " at " +
                      std::to_string(m_detected_haku->box.x) + ", " + std::to_string(m_detected_haku->box.y));
 
-      if(m_detected_haku_distance >= lower_threshold
-      //&& m_detected_haku_distance <= upper_threshold
+      if(m_detected_haku_distance >= haku_lower_threshold
+      //&& m_detected_haku_distance <= haku_upper_threshold
       )
       {
-         m_logger->error("Haku is feeding! Distance: " + std::to_string(static_cast<int>(m_detected_haku_distance)));
+         m_logger->warn("Haku is eating! Distance: " + std::to_string(static_cast<int>(m_detected_haku_distance)));
          color_ptr = std::make_unique<cv::Scalar>(0, 0, 0); // Black
-
       }
       else
       {
          color_ptr = std::make_unique<cv::Scalar>(255, 255, 255); // White
-
       }
       cv::putText(*m_current_depth_map, "Haku:" + std::to_string(static_cast<int>(m_detected_haku_distance)),
                   cv::Point(anchor_x, anchor_y), cv::FONT_HERSHEY_COMPLEX, 1.5, *color_ptr, 2);
@@ -174,14 +174,26 @@ void CatDetectorImpl::determine_cat_feeding_entry(QP::QEvt const* const e)
 
       m_logger->info("Gofret distance " + std::to_string(static_cast<int>(m_detected_gofret_distance)) + " at " +
                      std::to_string(m_detected_gofret->box.x) + ", " + std::to_string(m_detected_gofret->box.y));
+      
+      if(m_detected_gofret_distance >= gofret_lower_threshold
+      //&& m_detected_gofret_distance <= gofret_upper_threshold
+      )
+      {
+         m_logger->warn("Gofret is eating! Distance: " + std::to_string(static_cast<int>(m_detected_gofret_distance)));
+         color_ptr = std::make_unique<cv::Scalar>(0, 0, 0); // Black
+      }
+      else
+      {
+         color_ptr = std::make_unique<cv::Scalar>(255, 255, 255); // White
+      }
       cv::putText(*m_current_depth_map, "Gofret:" + std::to_string(static_cast<int>(m_detected_gofret_distance)),
-                  cv::Point(anchor_x, anchor_y), cv::FONT_HERSHEY_COMPLEX, 1.5, cv::Scalar(255, 255, 255), 2);
+      cv::Point(anchor_x, anchor_y), cv::FONT_HERSHEY_COMPLEX, 1.5, cv::Scalar(255, 255, 255), 2);
    }
 
    CatFeedingDetermined* cfd = Q_NEW(CatFeedingDetermined, CAT_FEEDING_DETERMINED_SIG);
-   cfd->m_haku_status = std::make_shared<HakuStatus>();
-   cfd->m_haku_status->m_is_haku_in_dangerous_zone = (m_detected_haku_distance >= lower_threshold);
-   cfd->m_haku_status->m_hakus_distance = m_detected_haku_distance;
+   cfd->m_is_it_wanted = std::make_shared<WantedState>();
+   cfd->m_is_it_wanted->m_is_it_wanted = !(m_detected_gofret_distance >= gofret_lower_threshold);
+   cfd->m_is_it_wanted->m_cat_distance = m_detected_gofret_distance;
    QP::QF::PUBLISH(cfd, m_owner);
 
    cv::resize(*m_current_depth_map, display_frame, cv::Size(640, 480));

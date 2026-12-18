@@ -74,10 +74,10 @@
    </operation>
   </class>
   <class name="CatFeedingDetermined" superclass="qpcpp::QEvt">
-   <attribute name="m_haku_status" type="std::shared_ptr&lt;HakuStatus&gt;" visibility="0x00" properties="0x00"/>
+   <attribute name="m_is_it_wanted" type="std::shared_ptr&lt;WantedState&gt;" visibility="0x00" properties="0x00"/>
    <operation name="CatFeedingDetermined" type="" visibility="0x00" properties="0x02">
     <code>: QEvt(EvtSignals::CAT_FEEDING_DETERMINED_SIG)
-, m_haku_status{nullptr}</code>
+, m_is_it_wanted{nullptr}</code>
    </operation>
   </class>
   <class name="ReconnectionTimerTimerTimeout" superclass="qpcpp::QEvt">

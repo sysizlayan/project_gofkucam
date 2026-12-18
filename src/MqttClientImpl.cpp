@@ -110,11 +110,11 @@ void MqttClientImpl::cat_feeding_result(QP::QEvt const* const e)
    auto cfd = Q_EVT_CAST(CatFeedingDetermined);
    if(cfd)
    {
-      std::string topic = "gofkucam/cat_feeding";
+      std::string topic = "CatStats";
       std::string payload = "";
-      if(cfd->m_haku_status->m_is_haku_in_dangerous_zone)
+      if(!cfd->m_is_it_wanted->m_is_it_wanted)
       {
-         payload = "dangerous: " + std::to_string(static_cast<int>(cfd->m_haku_status->m_hakus_distance));
+         payload = "close";//"dangerous: " + std::to_string(static_cast<int>(cfd->m_is_it_wanted->m_cat_distance));
          auto msg = mqtt::make_message(topic, payload);
          m_client->publish(msg);
          m_logger->info("Published cat feeding status: " + payload + " to topic: " + topic);
